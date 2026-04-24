@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>江雨和 · 快乐八选10</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: "Microsoft YaHei";
+    background: linear-gradient(#0f2027, #203a43, #2c5364);
+    color: #fff;
+    text-align: center;
+}
+
+/* 雨滴 */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* 主体 */
+.container {
+    position: relative;
+    z-index: 1;
+    margin-top: 60px;
+}
+
+h1 {
+    font-weight: 300;
+    letter-spacing: 3px;
+}
+
+.result {
+    margin: 20px auto;
+    font-size: 22px;
+    letter-spacing: 3px;
+}
+
+.num {
+    display: inline-block;
+    margin: 6px;
+    padding: 10px 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+}
+
+.highlight {
+    background: #00c6ff;
+    color: #000;
+    font-weight: bold;
+}
+
+button {
+    margin: 15px;
+    padding: 10px 25px;
+    border-radius: 20px;
+    border: none;
+    background: #00c6ff;
+    color: #000;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00aacc;
+}
+
+.quote {
+    margin-top: 20px;
+    font-size: 14px;
+    opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="container">
+    <h1>🌧️ 江雨和 · 快乐八选10</h1>
+
+    <button onclick="generate()">江雨起号</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="quote" id="quote"></div>
+</div>
+
+<script>
+// ===== 随机选号 =====
+function generate() {
+    let nums = [];
+    while (nums.length < 10) {
+        let n = Math.floor(Math.random() * 80) + 1;
+        if (!nums.includes(n)) nums.push(n);
+    }
+
+    nums.sort((a,b)=>a-b);
+
+    let html = "";
+    nums.forEach(n=>{
+        html += `<span class="num highlight">${n}</span>`;
+    });
+
+    document.getElementById("result").innerHTML = html;
+
+    randomQuote();
+}
+
+// ===== 文案 =====
+const quotes = [
+    "江雨入夜，数从天落。",
+    "一城烟雨，一注天机。",
+    "风过水面，数已成局。",
+    "非人择数，是雨择人。",
+    "十数既定，静待回响。"
+];
+
+function randomQuote() {
+    let q = quotes[Math.floor(Math.random()*quotes.length)];
+    document.getElementById("quote").innerText = q;
+}
+
+// ===== 雨滴动画 =====
+const canvas = document.getElementById("rain");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let drops = [];
+for (let i = 0; i < 200; i++) {
+    drops.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: Math.random() * 20 + 10,
+        speed: Math.random() * 5 + 2
+    });
+}
+
+function drawRain() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    for (let d of drops) {
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x, d.y + d.len);
+    }
+    ctx.stroke();
+
+    for (let d of drops) {
+        d.y += d.speed;
+        if (d.y > canvas.height) {
+            d.y = -20;
+            d.x = Math.random() * canvas.width;
+        }
+    }
+}
+
+setInterval(drawRain, 30);
+</script>
+
+</body>
+</html>
